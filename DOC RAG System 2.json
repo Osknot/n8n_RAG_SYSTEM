@@ -1,0 +1,937 @@
+{
+  "name": "DOC RAG System",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "RAG means the system first looks up the right information from documents or a database, then uses that information to answer your questions....\n\nIMPORTANT FOR SUPPORT AGENTS"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -352,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "c81fafaf-e3da-4f83-8f57-bb7a3c2bedc1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1BA47JgAsGnfl6t_vdvhCUnOLSpJUYfLP",
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1BA47JgAsGnfl6t_vdvhCUnOLSpJUYfLP"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "e9a4aec7-e8c0-417a-acf5-1a1efa84f22d",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "C55zTRQWp7ALceyo",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        176,
+        0
+      ],
+      "id": "00179199-2d73-4448-8bcf-29272ce5d5d8",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "C55zTRQWp7ALceyo",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "feb4",
+          "mode": "list",
+          "cachedResultName": "feb4"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "6b998fb1-c5db-4d03-86a3-3528ddea30a9",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "VJtiBfjcNr1PM5U1",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        208
+      ],
+      "id": "62969b66-cf58-46fc-af34-ac2d7d6a556f",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "oj0XMOrmZddmabAP",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        192
+      ],
+      "id": "7f793c20-f3aa-45bd-abba-3e918b56a89a",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "content": "Segt up your vector database, add embeddings model and default data loader\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        128,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "c5cce175-a2d3-4bab-9806-8aaaca538abc",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1040,
+        -368
+      ],
+      "id": "aaf92724-dee8-42e3-8c10-04a1ce91bfb2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        768,
+        -304
+      ],
+      "id": "e5cc2f54-8cba-4278-b2a8-3fe59c9e6290",
+      "name": "When chat message received",
+      "webhookId": "75425cd1-dff5-4a89-b7a4-44e17e61a433"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        -96
+      ],
+      "id": "ead12a02-92df-4466-a3f7-419aaf0fb896",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "oj0XMOrmZddmabAP",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1056,
+        -16
+      ],
+      "id": "430c6606-0d8e-4958-877b-1b211d33cf92",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Work with data in pinecone data store\n",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "feb4",
+          "mode": "list",
+          "cachedResultName": "feb4"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1232,
+        -144
+      ],
+      "id": "193ccf77-9085-4bc1-ac46-1522674bb7a4",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "VJtiBfjcNr1PM5U1",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        32
+      ],
+      "id": "ba466a3d-9ecb-46c6-95fc-a4b3eaa8122c",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "oj0XMOrmZddmabAP",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        1072
+      ],
+      "id": "852bc9ca-e980-4ceb-8c74-17339c53d245",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2352,
+        816
+      ],
+      "id": "d1f920b1-0b92-4496-a5c7-f2c8545ae918",
+      "name": "OpenAI Chat Model1"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1BA47JgAsGnfl6t_vdvhCUnOLSpJUYfLP",
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1BA47JgAsGnfl6t_vdvhCUnOLSpJUYfLP"
+        },
+        "event": "fileUpdated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        656
+      ],
+      "id": "de1338a8-12ed-4880-b98a-4dca1fa8e004",
+      "name": "Knowledge Document"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1568,
+        656
+      ],
+      "id": "fa7ffb2a-f9cb-4952-88ea-0ff11c57d369",
+      "name": "Downloads file"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "demo",
+          "mode": "list",
+          "cachedResultName": "demo"
+        },
+        "options": {
+          "pineconeNamespace": "FAQ"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1776,
+        656
+      ],
+      "id": "7841a15f-4eb9-4496-848a-09719df84398",
+      "name": "Stores on vector DB",
+      "credentials": {
+        "pineconeApi": {
+          "id": "VJtiBfjcNr1PM5U1",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1712,
+        864
+      ],
+      "id": "b69a8c5a-8294-44e4-b926-b4d16413a7dd",
+      "name": "DB Store model"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2480,
+        608
+      ],
+      "id": "7c8bfa86-046c-45f8-b2c0-44ae391e3719",
+      "name": "Response Agent"
+    },
+    {
+      "parameters": {
+        "content": "PROJECT: DOCUMENT BASED RAG SYSTEM\n\nThe workflow implements a RAG system using a company's poilcy information as it's knowledge base to handle customer support.\n\nWhen user sends a chat message, the AI gives response based on document context from pinecoin database.\n\nIt's a production style setup for document-aware AI applications for customer support, internal knowledge and compliance tools\n\n",
+        "height": 432,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1072,
+        672
+      ],
+      "typeVersion": 1,
+      "id": "73e5393b-c1a0-4443-8d29-dee2aca197b0",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        864
+      ],
+      "id": "a20147a3-e61a-434c-8a3d-c89ecd6e5466",
+      "name": "Default Data Loader1"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Call this today to have access to the policy and FAQ information",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "demo",
+          "mode": "list",
+          "cachedResultName": "demo"
+        },
+        "options": {
+          "pineconeNamespace": "FAQ"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        2704,
+        832
+      ],
+      "id": "5427c7e1-ab06-4689-aaa7-61e3891a00b9",
+      "name": "Pinecone Vector Store2",
+      "credentials": {
+        "pineconeApi": {
+          "id": "VJtiBfjcNr1PM5U1",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2672,
+        992
+      ],
+      "id": "ae26e55b-577e-4f58-93cb-084302c3abb1",
+      "name": "Embeddings OpenAI2"
+    }
+  ],
+  "pinData": {
+    "Google Drive Trigger": [
+      {
+        "json": {
+          "parents": [
+            "1BA47JgAsGnfl6t_vdvhCUnOLSpJUYfLP"
+          ],
+          "lastModifyingUser": {
+            "displayName": "Iniobong Ebong",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "05044088866558399935",
+            "emailAddress": "iniobong05oscar@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocIbtCoRzG6w5ypK96_gWPEg2KgKZPFKhxq2pu-TKznM8L4v7w=s64"
+          },
+          "owners": [
+            {
+              "displayName": "Iniobong Ebong",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "05044088866558399935",
+              "emailAddress": "iniobong05oscar@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocIbtCoRzG6w5ypK96_gWPEg2KgKZPFKhxq2pu-TKznM8L4v7w=s64"
+            }
+          ],
+          "permissions": [
+            {
+              "kind": "drive#permission",
+              "id": "05044088866558399935",
+              "type": "user",
+              "emailAddress": "iniobong05oscar@gmail.com",
+              "role": "owner",
+              "displayName": "Iniobong Ebong",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocIbtCoRzG6w5ypK96_gWPEg2KgKZPFKhxq2pu-TKznM8L4v7w=s64",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "spaces": [
+            "drive"
+          ],
+          "capabilities": {
+            "canAcceptOwnership": false,
+            "canAddChildren": false,
+            "canAddMyDriveParent": false,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canChangeItemDownloadRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canChangeViewersCanCopyContent": true,
+            "canComment": true,
+            "canCopy": true,
+            "canDelete": true,
+            "canDisableInheritedPermissions": false,
+            "canDownload": true,
+            "canEdit": true,
+            "canEnableInheritedPermissions": true,
+            "canListChildren": false,
+            "canModifyContent": true,
+            "canModifyContentRestriction": true,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canModifyLabels": false,
+            "canMoveChildrenWithinDrive": false,
+            "canMoveItemIntoTeamDrive": true,
+            "canMoveItemOutOfDrive": true,
+            "canMoveItemWithinDrive": true,
+            "canReadLabels": false,
+            "canReadRevisions": true,
+            "canRemoveChildren": false,
+            "canRemoveContentRestriction": false,
+            "canRemoveMyDriveParent": true,
+            "canRename": true,
+            "canShare": true,
+            "canTrash": true,
+            "canUntrash": true
+          },
+          "permissionIds": [
+            "05044088866558399935"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "kind": "drive#file",
+          "id": "1gGWCcFDjtaBpx-alQinJczXYsc2ilq9r",
+          "name": "Sample_Policy_Laws_For_RAG_Practice.pdf",
+          "mimeType": "application/pdf",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "version": "3",
+          "webContentLink": "https://drive.google.com/uc?id=1gGWCcFDjtaBpx-alQinJczXYsc2ilq9r&export=download",
+          "webViewLink": "https://drive.google.com/file/d/1gGWCcFDjtaBpx-alQinJczXYsc2ilq9r/view?usp=drivesdk",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/pdf",
+          "hasThumbnail": true,
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBOQ9-LW0yvM-HOKJkQaIBUBF-OinildwS5LIrORFoc0uOHYjgBcmHP-CoWKuMbmmG9U77MDWrGJ3Dj4Br2as67ZBn1VDJVUMvjjAwvy_xsgn5liHA=s220",
+          "thumbnailVersion": "1",
+          "viewedByMe": true,
+          "viewedByMeTime": "2026-02-13T16:24:13.245Z",
+          "createdTime": "2026-02-13T16:24:13.245Z",
+          "modifiedTime": "2026-02-13T16:22:10.000Z",
+          "modifiedByMeTime": "2026-02-13T16:22:10.000Z",
+          "modifiedByMe": true,
+          "shared": false,
+          "ownedByMe": true,
+          "viewersCanCopyContent": true,
+          "copyRequiresWriterPermission": false,
+          "writersCanShare": true,
+          "originalFilename": "Sample_Policy_Laws_For_RAG_Practice.pdf",
+          "fullFileExtension": "pdf",
+          "fileExtension": "pdf",
+          "md5Checksum": "25a40cc378b7426d47b8f29e0271cec6",
+          "sha1Checksum": "88947253e03c4b0e1c556df56e70c7ca66a1eb27",
+          "sha256Checksum": "38c47b2b600484d13b3b7555c3892e00961773fb59fcd3e3884afd3a4688fe58",
+          "size": "2794",
+          "quotaBytesUsed": "2794",
+          "headRevisionId": "0B82JD2pdgou_ZXFDZzJoejJIcHBiNUsycFgyQ1BxT2Nva0gwPQ",
+          "isAppAuthorized": false,
+          "inheritedPermissionsDisabled": false
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Knowledge Document": [
+      {
+        "json": {
+          "exportLinks": {
+            "application/rtf": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=rtf",
+            "application/vnd.oasis.opendocument.text": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=odt",
+            "text/html": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=html",
+            "application/pdf": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=pdf",
+            "text/x-markdown": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=markdown",
+            "text/markdown": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=markdown",
+            "application/epub+zip": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=epub",
+            "application/zip": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=zip",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=docx",
+            "text/plain": "https://docs.google.com/feeds/download/documents/export/Export?id=1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k&exportFormat=txt"
+          },
+          "parents": [
+            "1BA47JgAsGnfl6t_vdvhCUnOLSpJUYfLP"
+          ],
+          "lastModifyingUser": {
+            "displayName": "Iniobong Ebong",
+            "kind": "drive#user",
+            "me": true,
+            "permissionId": "05044088866558399935",
+            "emailAddress": "iniobong05oscar@gmail.com",
+            "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocIbtCoRzG6w5ypK96_gWPEg2KgKZPFKhxq2pu-TKznM8L4v7w=s64"
+          },
+          "owners": [
+            {
+              "displayName": "Iniobong Ebong",
+              "kind": "drive#user",
+              "me": true,
+              "permissionId": "05044088866558399935",
+              "emailAddress": "iniobong05oscar@gmail.com",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocIbtCoRzG6w5ypK96_gWPEg2KgKZPFKhxq2pu-TKznM8L4v7w=s64"
+            }
+          ],
+          "permissions": [
+            {
+              "kind": "drive#permission",
+              "id": "05044088866558399935",
+              "type": "user",
+              "emailAddress": "iniobong05oscar@gmail.com",
+              "role": "owner",
+              "displayName": "Iniobong Ebong",
+              "photoLink": "https://lh3.googleusercontent.com/a/ACg8ocIbtCoRzG6w5ypK96_gWPEg2KgKZPFKhxq2pu-TKznM8L4v7w=s64",
+              "deleted": false,
+              "pendingOwner": false
+            }
+          ],
+          "spaces": [
+            "drive"
+          ],
+          "capabilities": {
+            "canAcceptOwnership": false,
+            "canAddChildren": false,
+            "canAddMyDriveParent": false,
+            "canChangeCopyRequiresWriterPermission": true,
+            "canChangeItemDownloadRestriction": true,
+            "canChangeSecurityUpdateEnabled": false,
+            "canChangeViewersCanCopyContent": true,
+            "canComment": true,
+            "canCopy": true,
+            "canDelete": true,
+            "canDisableInheritedPermissions": false,
+            "canDownload": true,
+            "canEdit": true,
+            "canEnableInheritedPermissions": true,
+            "canListChildren": false,
+            "canModifyContent": true,
+            "canModifyContentRestriction": true,
+            "canModifyEditorContentRestriction": true,
+            "canModifyOwnerContentRestriction": true,
+            "canModifyLabels": false,
+            "canMoveChildrenWithinDrive": false,
+            "canMoveItemIntoTeamDrive": true,
+            "canMoveItemOutOfDrive": true,
+            "canMoveItemWithinDrive": true,
+            "canReadLabels": false,
+            "canReadRevisions": true,
+            "canRemoveChildren": false,
+            "canRemoveContentRestriction": false,
+            "canRemoveMyDriveParent": true,
+            "canRename": true,
+            "canShare": true,
+            "canTrash": true,
+            "canUntrash": true
+          },
+          "permissionIds": [
+            "05044088866558399935"
+          ],
+          "linkShareMetadata": {
+            "securityUpdateEligible": false,
+            "securityUpdateEnabled": true
+          },
+          "downloadRestrictions": {
+            "itemDownloadRestriction": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            },
+            "effectiveDownloadRestrictionWithContext": {
+              "restrictedForReaders": false,
+              "restrictedForWriters": false
+            }
+          },
+          "kind": "drive#file",
+          "id": "1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k",
+          "name": "Company Policy & Order of Business",
+          "mimeType": "application/vnd.google-apps.document",
+          "starred": false,
+          "trashed": false,
+          "explicitlyTrashed": false,
+          "version": "16",
+          "webViewLink": "https://docs.google.com/document/d/1PvtSY4V3S2UugEQwK_9ywkdelIMp1nSJIGZtDBkt_8k/edit?usp=drivesdk",
+          "iconLink": "https://drive-thirdparty.googleusercontent.com/16/type/application/vnd.google-apps.document",
+          "hasThumbnail": true,
+          "thumbnailLink": "https://lh3.googleusercontent.com/drive-storage/AJQWtBOkUdrn8AH4h0A5D2RX1_RjZbkqA0fmMG6_rwGXmPQn2SLjsju5SrPxvd2g7cJS9iqV0QDv9Mr7fXbXvQwytYV48Bd7vP7oKxwgVaaMK_68nf5hKQj477hudLZRjszY=s220",
+          "thumbnailVersion": "3",
+          "viewedByMe": true,
+          "viewedByMeTime": "2026-02-11T17:22:47.636Z",
+          "createdTime": "2026-02-06T22:45:06.605Z",
+          "modifiedTime": "2026-02-11T17:22:47.636Z",
+          "modifiedByMeTime": "2026-02-11T17:22:47.636Z",
+          "modifiedByMe": true,
+          "shared": false,
+          "ownedByMe": true,
+          "viewersCanCopyContent": true,
+          "copyRequiresWriterPermission": false,
+          "writersCanShare": true,
+          "size": "5361",
+          "quotaBytesUsed": "5361",
+          "isAppAuthorized": false,
+          "inheritedPermissionsDisabled": false
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader1",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Response Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Document": {
+      "main": [
+        [
+          {
+            "node": "Downloads file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Downloads file": {
+      "main": [
+        [
+          {
+            "node": "Stores on vector DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB Store model": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Stores on vector DB",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader1": {
+      "ai_document": [
+        [
+          {
+            "node": "Stores on vector DB",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Response Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8814d370-e99e-474e-b631-9eb9c0a57301",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a78d6d66a7efcaed3ab42ad7abb7b13662d4c3a6efa20481fc946ec45bd880c5"
+  },
+  "id": "YEi8e21R0YN9Hrlo",
+  "tags": []
+}
